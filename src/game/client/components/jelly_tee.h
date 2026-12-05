@@ -7,7 +7,6 @@
 #include <engine/shared/protocol.h>
 
 #include <game/client/component.h>
-
 #include <game/client/render.h>
 
 #include <array>

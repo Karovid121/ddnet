@@ -2669,10 +2669,10 @@ if(CLIENT)
     components/console.h
     components/controls.cpp
     components/controls.h
-    components/cursor_trail.cpp
-    components/cursor_trail.h
     components/countryflags.cpp
     components/countryflags.h
+    components/cursor_trail.cpp
+    components/cursor_trail.h
     components/damageind.cpp
     components/damageind.h
     components/debughud.cpp
@@ -3053,6 +3053,7 @@ if(CLIENT)
     target_link_options(game-client PRIVATE "-ObjC")
     add_custom_command(TARGET game-client POST_BUILD
       COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_SOURCE_DIR}/data $<TARGET_BUNDLE_DIR:game-client>/data
+      COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}/license.txt $<TARGET_BUNDLE_DIR:game-client>/license.txt
       COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}/storage.cfg $<TARGET_BUNDLE_DIR:game-client>/storage.cfg
     )
   endif()
