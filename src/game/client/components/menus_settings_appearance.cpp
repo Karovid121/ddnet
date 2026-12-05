@@ -31,7 +31,8 @@ enum
 	APPEARANCE_TAB_HOOK_COLLISION = 3,
 	APPEARANCE_TAB_INFO_MESSAGES = 4,
 	APPEARANCE_TAB_LASER = 5,
-	NUMBER_OF_APPEARANCE_TABS = 6,
+	APPEARANCE_TAB_EFFECTS = 6,
+	NUMBER_OF_APPEARANCE_TABS = 7,
 };
 
 void CMenus::RenderSettingsAppearance(CUIRect MainView)
@@ -50,7 +51,8 @@ void CMenus::RenderSettingsAppearance(CUIRect MainView)
 		Localize("Name Plate"),
 		Localize("Hook Collisions"),
 		Localize("Info Messages"),
-		Localize("Laser")};
+		Localize("Laser"),
+		Localize("Visual effects")};
 
 	for(int Tab = APPEARANCE_TAB_HUD; Tab < NUMBER_OF_APPEARANCE_TABS; ++Tab)
 	{
@@ -819,6 +821,31 @@ void CMenus::RenderSettingsAppearance(CUIRect MainView)
 		static CButtonContainer s_KillMessageNormalColorId, s_KillMessageHighlightColorId;
 		DoLine_ColorPicker(&s_KillMessageNormalColorId, ColorPickerLineSize, ColorPickerLabelSize, ColorPickerLineSpacing, &LeftView, Localize("Normal Color"), &g_Config.m_ClKillMessageNormalColor, ColorRGBA(1.0f, 1.0f, 1.0f), false);
 		DoLine_ColorPicker(&s_KillMessageHighlightColorId, ColorPickerLineSize, ColorPickerLabelSize, ColorPickerLineSpacing, &LeftView, Localize("Highlight Color"), &g_Config.m_ClKillMessageHighlightColor, ColorRGBA(1.0f, 1.0f, 1.0f), false);
+	}
+	else if(s_CurTab == APPEARANCE_TAB_EFFECTS)
+	{
+		Ui()->DoLabel_AutoLineSize(Localize("Jelly Tee"), HeadlineFontSize,
+			TEXTALIGN_ML, &MainView, HeadlineHeight);
+		MainView.HSplitTop(MarginSmall, nullptr, &MainView);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_BcJellyTee, Localize("Enable Jelly Tee"), &g_Config.m_BcJellyTee, &MainView, LineSize);
+		if(g_Config.m_BcJellyTee)
+		{
+			DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_BcJellyTeeOthers, Localize("Jelly Tee for other players"), &g_Config.m_BcJellyTeeOthers, &MainView, LineSize);
+			MainView.HSplitTop(LineSize, &Button, &MainView);
+			Ui()->DoScrollbarOption(&g_Config.m_BcJellyTeeStrength, &g_Config.m_BcJellyTeeStrength, &Button, Localize("Jelly strength"), ConfigLimits::BcJellyTeeStrength.m_Min, ConfigLimits::BcJellyTeeStrength.m_Max);
+			MainView.HSplitTop(LineSize, &Button, &MainView);
+			Ui()->DoScrollbarOption(&g_Config.m_BcJellyTeeDuration, &g_Config.m_BcJellyTeeDuration, &Button, Localize("Jelly duration"), ConfigLimits::BcJellyTeeDuration.m_Min, ConfigLimits::BcJellyTeeDuration.m_Max);
+		}
+
+		MainView.HSplitTop(MarginBetweenViews, nullptr, &MainView);
+		Ui()->DoLabel_AutoLineSize(Localize("Cursor trail"), HeadlineFontSize,
+			TEXTALIGN_ML, &MainView, HeadlineHeight);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_BcCursorTrail, Localize("Enable cursor trail"), &g_Config.m_BcCursorTrail, &MainView, LineSize);
+		if(g_Config.m_BcCursorTrail)
+		{
+			MainView.HSplitTop(LineSize, &Button, &MainView);
+			Ui()->DoScrollbarOption(&g_Config.m_BcCursorTrailOpacity, &g_Config.m_BcCursorTrailOpacity, &Button, Localize("Cursor trail opacity"), 0, 100);
+		}
 	}
 	else if(s_CurTab == APPEARANCE_TAB_LASER)
 	{

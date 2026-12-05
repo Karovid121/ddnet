@@ -73,6 +73,7 @@ void CHud::OnWindowResize()
 
 void CHud::OnReset()
 {
+	m_CursorTrail.Reset();
 	m_TimeCpDiff = 0.0f;
 	m_DDRaceTime = 0;
 	m_FinishTimeLastReceivedTick = 0;
@@ -621,9 +622,29 @@ void CHud::RenderCursor()
 		// Render local cursor
 		CurWeapon = std::max(0, GameClient()->m_aClients[GameClient()->m_Snap.m_LocalClientId].m_Predicted.m_ActiveWeapon);
 		TargetPos = GameClient()->m_Controls.m_aTargetPos[g_Config.m_ClDummy];
+		if(g_Config.m_BcCursorTrail && g_Config.m_BcCursorTrailOpacity > 0)
+		{
+			const auto &vPoints = m_CursorTrail.Update(GameClient()->m_Snap.m_LocalClientId, TargetPos,
+				GameClient()->m_LocalCharacterPos, Client()->RenderFrameTime());
+			Graphics()->TextureSet(GameClient()->m_GameSkin.m_aSpriteWeaponCursors[CurWeapon]);
+			const float Opacity = g_Config.m_BcCursorTrailOpacity / 100.0f;
+			for(auto It = vPoints.rbegin(); It != vPoints.rend(); ++It)
+			{
+				const auto &Point = *It;
+				if(Point.m_Pos == TargetPos)
+					continue;
+				Graphics()->SetColor(1.0f, 1.0f, 1.0f, Opacity * (1.0f - Point.m_Age / CCursorTrail::LIFETIME));
+				Graphics()->RenderQuadContainerAsSprite(m_HudQuadContainerIndex, m_aCursorOffset[CurWeapon], Point.m_Pos.x, Point.m_Pos.y, 0.7f, 0.7f);
+			}
+		}
+		else
+		{
+			m_CursorTrail.Reset();
+		}
 	}
 	else
 	{
+		m_CursorTrail.Reset();
 		// Render spec cursor
 		if(!g_Config.m_ClSpecCursor || !GameClient()->m_CursorInfo.IsAvailable())
 			return;

@@ -105,6 +105,12 @@ MACRO_CONFIG_INT(ClSpecCursor, cl_spec_cursor, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG
 MACRO_CONFIG_INT(ClSpecAutoSync, cl_spec_auto_sync, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Automatically synchronize with spectating players's camera setting if available (0 = disable, 1 = enable on reset zoom)")
 
 MACRO_CONFIG_INT(ClAirjumpindicator, cl_airjumpindicator, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Show the air jump indicator")
+MACRO_CONFIG_INT(BcJellyTee, bc_jelly_tee, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Enable jelly tee deformation")
+MACRO_CONFIG_INT(BcJellyTeeOthers, bc_jelly_tee_others, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Apply jelly tee deformation to other players")
+MACRO_CONFIG_INT(BcJellyTeeStrength, bc_jelly_tee_strength, 500, 1, 500, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Strength of jelly tee deformation")
+MACRO_CONFIG_INT(BcJellyTeeDuration, bc_jelly_tee_duration, 30, 1, 80, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Duration of jelly tee deformation")
+MACRO_CONFIG_INT(BcCursorTrail, bc_cursor_trail, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Show a fading trail behind the aiming cursor")
+MACRO_CONFIG_INT(BcCursorTrailOpacity, bc_cursor_trail_opacity, 80, 0, 100, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Opacity of the aiming cursor trail")
 MACRO_CONFIG_INT(ClThreadsoundloading, cl_threadsoundloading, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Load sound files threaded")
 
 MACRO_CONFIG_INT(ClWarningTeambalance, cl_warning_teambalance, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Warn about team balance")

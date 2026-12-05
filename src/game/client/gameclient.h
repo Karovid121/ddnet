@@ -48,6 +48,7 @@
 #include "components/important_alert.h"
 #include "components/infomessages.h"
 #include "components/items.h"
+#include "components/jelly_tee.h"
 #include "components/key_binder.h"
 #include "components/local_server.h"
 #include "components/mapimages.h"
@@ -181,6 +182,7 @@ public:
 	CSpectator m_Spectator;
 	CMultiView m_MultiView;
 
+	CJellyTee m_JellyTee;
 	CPlayers m_Players;
 	CNamePlates m_NamePlates;
 	CFreezeBars m_FreezeBars;

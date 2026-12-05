@@ -1,0 +1,52 @@
+name: DDNet Visuals for iPad
+
+on:
+  push:
+    branches: [ddnet-ios-visuals]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ddnet-visuals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      CARGO_HTTP_MULTIPLEXING: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Prepare the iOS toolchain
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.2.app/Contents/Developer
+          xcodebuild -version
+          rustup target add aarch64-apple-ios
+
+      - name: Build for iPhone and iPad
+        run: scripts/ios/cmake_ios.sh device DDNetVisuals org.ddnet.client.visuals Release build-ios-visuals
+
+      - name: Verify and package the application
+        run: |
+          app=build-ios-visuals/Release-iphoneos/DDNetVisuals.app
+          test -x "$app/DDNetVisuals"
+          /usr/libexec/PlistBuddy -c 'Print :UIDeviceFamily:1' "$app/Info.plist" | grep -Fx 2
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist" | grep -Fx org.ddnet.client.visuals
+          xcrun lipo -verify_arch arm64 "$app/DDNetVisuals"
+          mkdir Payload
+          mv "$app" Payload/
+          zip -qry DDNet-Visuals-unsigned.ipa Payload
+          unzip -tq DDNet-Visuals-unsigned.ipa
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: DDNet-Visuals-iOS
+          path: DDNet-Visuals-unsigned.ipa
+          if-no-files-found: error

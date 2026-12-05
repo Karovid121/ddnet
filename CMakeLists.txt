@@ -2669,6 +2669,8 @@ if(CLIENT)
     components/console.h
     components/controls.cpp
     components/controls.h
+    components/cursor_trail.cpp
+    components/cursor_trail.h
     components/countryflags.cpp
     components/countryflags.h
     components/damageind.cpp
@@ -2695,6 +2697,8 @@ if(CLIENT)
     components/infomessages.h
     components/items.cpp
     components/items.h
+    components/jelly_tee.cpp
+    components/jelly_tee.h
     components/key_binder.cpp
     components/key_binder.h
     components/local_server.cpp

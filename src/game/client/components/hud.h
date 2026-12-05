@@ -2,6 +2,9 @@
 /* If you are missing that file, acquire a complete release at teeworlds.com.                */
 #ifndef GAME_CLIENT_COMPONENTS_HUD_H
 #define GAME_CLIENT_COMPONENTS_HUD_H
+
+#include "cursor_trail.h"
+
 #include <engine/client.h>
 #include <engine/shared/protocol.h>
 #include <engine/textrender.h>
@@ -45,6 +48,7 @@ struct SScoreInfo
 class CHud : public CComponent
 {
 	float m_Width, m_Height;
+	CCursorTrail m_CursorTrail;
 
 	int m_HudQuadContainerIndex;
 	SScoreInfo m_aScoreInfo[2];

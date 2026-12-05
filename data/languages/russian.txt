@@ -2723,3 +2723,30 @@ not bound
 
 Show cursor
 == Показать курсор
+
+Visual effects
+== Визуальные эффекты
+
+Jelly Tee
+== Jelly Tee
+
+Enable Jelly Tee
+== Включить Jelly Tee
+
+Jelly Tee for other players
+== Jelly Tee для других игроков
+
+Jelly strength
+== Сила деформации
+
+Jelly duration
+== Длительность деформации
+
+Cursor trail
+== След прицела
+
+Enable cursor trail
+== Включить след прицела
+
+Cursor trail opacity
+== Непрозрачность следа прицела
