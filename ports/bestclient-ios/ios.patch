@@ -33,6 +33,18 @@ index 15d517a..63622c6 100644
        COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}/storage.cfg $<TARGET_BUNDLE_DIR:game-client>/storage.cfg
      )
    endif()
+diff --git a/scripts/ios/cmake_ios.sh b/scripts/ios/cmake_ios.sh
+index 09757cd..a252099 100644
+--- a/scripts/ios/cmake_ios.sh
++++ b/scripts/ios/cmake_ios.sh
+@@ -123,6 +123,7 @@ cmake \
+ 	-DTOOLS=OFF \
+ 	-DVULKAN=OFF \
+ 	-DVIDEORECORDER=OFF \
++	-DDISCORD=OFF \
+ 	"${CODE_SIGN_ARGS[@]}"
+ 
+ cmake --build "${BUILD_FOLDER}" --config "${BUILD_TYPE}" --target game-client -- "${BUILD_TOOL_ARGS[@]}"
 diff --git a/src/engine/shared/config_variables_bestclient.h b/src/engine/shared/config_variables_bestclient.h
 index f87772e..3f02f06 100644
 --- a/src/engine/shared/config_variables_bestclient.h
