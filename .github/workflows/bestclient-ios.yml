@@ -1,0 +1,101 @@
+name: BestClient iPad Test
+
+on:
+  push:
+    branches: [bestclient-ios]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bestclient-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: device
+            config: Release
+            rust: aarch64-apple-ios
+          - target: sim-arm64
+            config: Debug
+            rust: aarch64-apple-ios-sim
+    env:
+      CARGO_HTTP_MULTIPLEXING: false
+      APP_NAME: BestClient
+      BUNDLE_ID: org.ddnet.bestclient.ipadtest
+    steps:
+      - name: Get the iPad changes
+        uses: actions/checkout@v5
+        with:
+          path: port
+          persist-credentials: false
+
+      - name: Get the pinned BestClient source
+        uses: actions/checkout@v5
+        with:
+          repository: BestProjectTeam/BestClient
+          ref: 81ca85f2ba5fca4977d96ad91d15e5604b905269
+          submodules: recursive
+          path: client
+          persist-credentials: false
+
+      - name: Prepare the iOS toolchain
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.2.app/Contents/Developer
+          xcodebuild -version
+          rustup target add "${{ matrix.rust }}"
+
+      - name: Build BestClient
+        working-directory: client
+        run: |
+          git apply --check ../port/ports/bestclient-ios/ios.patch
+          git apply ../port/ports/bestclient-ios/ios.patch
+          scripts/ios/cmake_ios.sh "${{ matrix.target }}" "$APP_NAME" "$BUNDLE_ID" "${{ matrix.config }}" build-bestclient
+
+      - name: Launch on an iPad simulator
+        if: matrix.target == 'sim-arm64'
+        timeout-minutes: 12
+        working-directory: client
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=[d for group in json.load(sys.stdin)["devices"].values() for d in group]; print(next(d["udid"] for d in devices if d["name"].startswith("iPad")))')
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" "build-bestclient/Debug-iphonesimulator/$APP_NAME.app"
+          launched=$(xcrun simctl launch "$udid" "$BUNDLE_ID")
+          echo "$launched"
+          pid="${launched##*: }"
+          [[ "$pid" =~ ^[0-9]+$ ]]
+          sleep 12
+          kill -0 "$pid"
+
+      - name: Verify and package the device app
+        if: matrix.target == 'device'
+        working-directory: client
+        run: |
+          app="build-bestclient/Release-iphoneos/$APP_NAME.app"
+          test -x "$app/$APP_NAME"
+          test -s "$app/data/BestClient/bc_icon.png"
+          test -s "$app/LICENSE-BestClient.txt"
+          /usr/libexec/PlistBuddy -c 'Print :UIDeviceFamily:1' "$app/Info.plist" | grep -Fx 2
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist" | grep -Fx "$BUNDLE_ID"
+          /usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$app/Info.plist"
+          xcrun lipo "$app/$APP_NAME" -verify_arch arm64
+          mkdir Payload
+          mv "$app" Payload/
+          zip -qry BestClient-iPad-unsigned.ipa Payload
+          unzip -tq BestClient-iPad-unsigned.ipa
+
+      - name: Upload the unsigned IPA
+        if: matrix.target == 'device'
+        uses: actions/upload-artifact@v6
+        with:
+          name: BestClient-iPad-Test
+          path: client/BestClient-iPad-unsigned.ipa
+          if-no-files-found: error
