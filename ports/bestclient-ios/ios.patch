@@ -1,0 +1,113 @@
+diff --git a/scripts/ios/files/Info.plist.in b/scripts/ios/files/Info.plist.in
+index 6fdb22c..7daee08 100644
+--- a/scripts/ios/files/Info.plist.in
++++ b/scripts/ios/files/Info.plist.in
+@@ -5,7 +5,7 @@
+ 		<key>CFBundleDevelopmentRegion</key>
+ 		<string>en</string>
+ 		<key>CFBundleDisplayName</key>
+-		<string>${CLIENT_EXECUTABLE}</string>
++		<string>BestClient iPad Test</string>
+ 		<key>CFBundleExecutable</key>
+ 		<string>${CLIENT_EXECUTABLE}</string>
+ 		<key>CFBundleIdentifier</key>
+@@ -43,6 +43,8 @@
+ 		<string>DDNet uses Bluetooth to connect wireless game controllers.</string>
+ 		<key>NSBluetoothPeripheralUsageDescription</key>
+ 		<string>DDNet uses Bluetooth to connect wireless game controllers.</string>
++		<key>NSMicrophoneUsageDescription</key>
++		<string>BestClient uses the microphone when you enable in-game voice chat.</string>
+ 		<key>UIStatusBarHidden</key>
+ 		<true/>
+ 		<key>UIViewControllerBasedStatusBarAppearance</key>
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 15d517a..63622c6 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -3553,6 +3553,8 @@ if(CLIENT)
+     target_link_options(game-client PRIVATE "-ObjC")
+     add_custom_command(TARGET game-client POST_BUILD
+       COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_SOURCE_DIR}/data $<TARGET_BUNDLE_DIR:game-client>/data
++      COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}/LICENSE $<TARGET_BUNDLE_DIR:game-client>/LICENSE-BestClient.txt
++      COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}/license.txt $<TARGET_BUNDLE_DIR:game-client>/license.txt
+       COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}/storage.cfg $<TARGET_BUNDLE_DIR:game-client>/storage.cfg
+     )
+   endif()
+diff --git a/src/engine/shared/config_variables_bestclient.h b/src/engine/shared/config_variables_bestclient.h
+index f87772e..3f02f06 100644
+--- a/src/engine/shared/config_variables_bestclient.h
++++ b/src/engine/shared/config_variables_bestclient.h
+@@ -346,7 +346,11 @@ MACRO_CONFIG_INT(BcNameplateClientIndicatorOffsetY, bc_nameplate_client_indicato
+ MACRO_CONFIG_INT(BcNameplateVoiceOffsetX, bc_nameplate_voice_offset_x, 0, -400, 400, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Horizontal offset for the voice icon in nameplates")
+ MACRO_CONFIG_INT(BcNameplateVoiceOffsetY, bc_nameplate_voice_offset_y, 0, -400, 400, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Vertical offset for the voice icon in nameplates")
+ MACRO_CONFIG_INT(BcClientIndicatorInNamePlate, bc_client_indicator_in_name_plate, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Show client indicator in name plate")
++#if defined(CONF_PLATFORM_IOS)
++MACRO_CONFIG_INT(BcClientIndicatorInNamePlateAboveSelf, bc_client_indicator_in_name_plate_above_self, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Show client indicator above self")
++#else
+ MACRO_CONFIG_INT(BcClientIndicatorInNamePlateAboveSelf, bc_client_indicator_in_name_plate_above_self, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Show client indicator above self")
++#endif
+ MACRO_CONFIG_INT(BcClientIndicatorInNamePlateSize, bc_client_indicator_in_name_plate_size, 30, -50, 100, CFGFLAG_SAVE | CFGFLAG_CLIENT, "Client indicator in name plate size")
+ MACRO_CONFIG_INT(BcClientIndicatorInNamePlateDynamic, bc_client_indicator_in_name_plate_dynamic, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Client indicator in nameplates will dynamically change pos")
+ MACRO_CONFIG_INT(IndicatorVersion, indicator_version, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Show BestClient version in name plates")
+@@ -432,7 +436,11 @@ MACRO_CONFIG_INT(BcHudMusicPlayerY, bc_hud_music_player_y, 0, -1000, 1000, CFGFL
+ MACRO_CONFIG_INT(BcHudMusicPlayerScale, bc_hud_music_player_scale, 100, 25, 300, CFGFLAG_CLIENT, "Legacy music player HUD scale")
+ MACRO_CONFIG_INT(BcHudMusicPlayerLayoutMigrated, bc_hud_music_player_layout_migrated, 0, 0, 5, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Music player HUD layout anchor migration from BestClient 2.0")
+ // Voice chat
++#if defined(CONF_PLATFORM_IOS)
++MACRO_CONFIG_INT(BcVoiceChatEnable, bc_voice_chat_enable, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Enable integrated voice chat")
++#else
+ MACRO_CONFIG_INT(BcVoiceChatEnable, bc_voice_chat_enable, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Enable integrated voice chat")
++#endif
+ MACRO_CONFIG_INT(BcVoiceChatActivationMode, bc_voice_chat_activation_mode, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Voice activation mode (0 = automatic activation, 1 = push-to-talk)")
+ MACRO_CONFIG_INT(BcVoiceChatVadThreshold, bc_voice_chat_vad_threshold, 5, 0, 100, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Voice activation threshold in automatic mode (percent)")
+ MACRO_CONFIG_INT(BcVoiceChatVadReleaseDelayMs, bc_voice_chat_vad_release_delay_ms, 150, 0, 1000, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Delay before automatic voice activation turns off (ms)")
+diff --git a/src/game/client/components/bestclient/menus_games.cpp b/src/game/client/components/bestclient/menus_games.cpp
+index a94c8f1..b8e7051 100644
+--- a/src/game/client/components/bestclient/menus_games.cpp
++++ b/src/game/client/components/bestclient/menus_games.cpp
+@@ -35,7 +35,9 @@ namespace
+ 
+ 	enum EFunGame
+ 	{
++#if !defined(CONF_PLATFORM_IOS)
+ 		FUN_GAME_CASINO = 0,
++#endif
+ 		FUN_GAME_SNAKE,
+ 		FUN_GAME_MINESWEEPER,
+ 		FUN_GAME_CHESS,
+@@ -103,7 +105,9 @@ void CMenus::RenderSettingsBestClientFun(CUIRect MainView)
+ 	MainView.HSplitTop(10.0f, nullptr, &MainView);
+ 
+ 	static const SFunGameInfo s_aGames[NUM_FUN_GAMES] = {
++#if !defined(CONF_PLATFORM_IOS)
+ 		{"Casino", FontIcon::DICE_SIX, "Spin the reels, bet & win"},
++#endif
+ 		{"Snake", FontIcon::ARROWS_UP_DOWN, "Arrows/WASD, Space restart"},
+ 		{"Minesweeper", FontIcon::TRIANGLE_EXCLAMATION, "LMB open, RMB flag, hover hints"},
+ 		{"Chess", FontIcon::USER, "Font Awesome chess pieces"},
+@@ -124,7 +128,11 @@ void CMenus::RenderSettingsBestClientFun(CUIRect MainView)
+ 		TextRender()->SetFontPreset(EFontPreset::DEFAULT_FONT);
+ 	};
+ 
++#if defined(CONF_PLATFORM_IOS)
++	static int s_SelectedGame = FUN_GAME_SNAKE;
++#else
+ 	static int s_SelectedGame = FUN_GAME_CASINO;
++#endif
+ 	static CButtonContainer s_aGameButtons[NUM_FUN_GAMES];
+ 	const float AnimTime = time_get() / (float)time_freq();
+ 
+@@ -2847,6 +2855,7 @@ void CMenus::RenderSettingsBestClientFun(CUIRect MainView)
+ 			Ui()->DoLabel(&Overlay, BcLocalize("Sudoku Solved"), HEADLINE_FONT_SIZE, TEXTALIGN_MC);
+ 		}
+ 	}
++#if !defined(CONF_PLATFORM_IOS)
+ 	else if(s_SelectedGame == FUN_GAME_CASINO)
+ 	{
+ 		struct SCasinoState
+@@ -3155,4 +3164,5 @@ void CMenus::RenderSettingsBestClientFun(CUIRect MainView)
+ 			}
+ 		}
+ 	}
++#endif
+ }
