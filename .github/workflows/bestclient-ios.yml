@@ -58,7 +58,7 @@ jobs:
         run: |
           git apply --check ../port/ports/bestclient-ios/ios.patch
           git apply ../port/ports/bestclient-ios/ios.patch
-          scripts/ios/cmake_ios.sh "${{ matrix.target }}" "$APP_NAME" "$BUNDLE_ID" "${{ matrix.config }}" build-bestclient
+          bash scripts/ios/cmake_ios.sh "${{ matrix.target }}" "$APP_NAME" "$BUNDLE_ID" "${{ matrix.config }}" build-bestclient
 
       - name: Launch on an iPad simulator
         if: matrix.target == 'sim-arm64'
