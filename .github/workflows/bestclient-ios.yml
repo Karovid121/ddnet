@@ -87,15 +87,21 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist" | grep -Fx "$BUNDLE_ID"
           /usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$app/Info.plist"
           xcrun lipo "$app/$APP_NAME" -verify_arch arm64
+          dependencies=$(xcrun otool -L "$app/$APP_NAME")
+          echo "$dependencies"
+          if grep -Fq 'libsteam_api.dylib' <<< "$dependencies"; then
+            echo "::error::The iPad executable still depends on the desktop Steam library."
+            exit 1
+          fi
           mkdir Payload
           mv "$app" Payload/
-          zip -qry BestClient-iPad-unsigned.ipa Payload
-          unzip -tq BestClient-iPad-unsigned.ipa
+          zip -qry BestClient-iPad-r2-unsigned.ipa Payload
+          unzip -tq BestClient-iPad-r2-unsigned.ipa
 
       - name: Upload the unsigned IPA
         if: matrix.target == 'device'
         uses: actions/upload-artifact@v6
         with:
           name: BestClient-iPad-Test
-          path: client/BestClient-iPad-unsigned.ipa
+          path: client/BestClient-iPad-r2-unsigned.ipa
           if-no-files-found: error

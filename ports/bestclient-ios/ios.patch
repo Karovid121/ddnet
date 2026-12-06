@@ -34,14 +34,15 @@ index 15d517a..63622c6 100644
      )
    endif()
 diff --git a/scripts/ios/cmake_ios.sh b/scripts/ios/cmake_ios.sh
-index 09757cd..a252099 100644
+index 09757cd..1c1cfe5 100644
 --- a/scripts/ios/cmake_ios.sh
 +++ b/scripts/ios/cmake_ios.sh
-@@ -123,6 +123,7 @@ cmake \
+@@ -123,6 +123,8 @@ cmake \
  	-DTOOLS=OFF \
  	-DVULKAN=OFF \
  	-DVIDEORECORDER=OFF \
 +	-DDISCORD=OFF \
++	-DSTEAM=OFF \
  	"${CODE_SIGN_ARGS[@]}"
  
  cmake --build "${BUILD_FOLDER}" --config "${BUILD_TYPE}" --target game-client -- "${BUILD_TOOL_ARGS[@]}"
